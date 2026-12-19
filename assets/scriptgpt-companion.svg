@@ -1,19 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#0f172a"/>
-  <path d="M64 14 L104 30 V62 C104 86 88 104 64 114 C40 104 24 86 24 62 V30 Z"
-        fill="#0b1220" stroke="#22d3ee" stroke-width="6" stroke-linejoin="round"/>
-  <g fill="#a78bfa">
-    <rect x="59" y="26" width="10" height="16" rx="3"/>
-    <rect x="59" y="72" width="10" height="16" rx="3"/>
-    <rect x="26" y="59" width="16" height="10" rx="3"/>
-    <rect x="86" y="59" width="16" height="10" rx="3"/>
-    <g transform="rotate(45 64 57)">
-      <rect x="59" y="26" width="10" height="16" rx="3"/>
-      <rect x="59" y="72" width="10" height="16" rx="3"/>
-      <rect x="26" y="59" width="16" height="10" rx="3"/>
-      <rect x="86" y="59" width="16" height="10" rx="3"/>
-    </g>
+  <defs>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8be9cd"/>
+      <stop offset="1" stop-color="#2b9f84"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="#0f172a"/>
+  <circle cx="64" cy="60" r="42" fill="url(#mint)" opacity="0.16"/>
+  <path d="M32 32h64a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H66L48 110V94H32a14 14 0 0 1-14-14V46a14 14 0 0 1 14-14z" fill="url(#mint)"/>
+  <g fill="#0f172a">
+    <rect x="40" y="48" width="48" height="6" rx="3"/>
+    <circle cx="66" cy="51" r="9"/>
+    <rect x="40" y="66" width="48" height="6" rx="3"/>
+    <circle cx="52" cy="69" r="9"/>
   </g>
-  <circle cx="64" cy="57" r="20" fill="#0f172a" stroke="#a78bfa" stroke-width="6"/>
-  <circle cx="64" cy="57" r="7" fill="none" stroke="#22d3ee" stroke-width="5"/>
+  <circle cx="96" cy="30" r="7" fill="#ffc269"/>
 </svg>
