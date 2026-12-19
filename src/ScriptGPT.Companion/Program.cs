@@ -381,13 +381,13 @@ public static partial class Program
                 }
                 case "27":
                 {
-                    var current = ReadConfigValue("maxSteps") ?? "40";
-                    Console.Write($"Max steps 1-1000 [{current}]: ");
+                    var current = ReadConfigValue("maxSteps") ?? "0";
+                    Console.Write($"Max steps 0-10000 (0 = unlimited) [{current}]: ");
                     var entered = Console.ReadLine()?.Trim();
-                    if (int.TryParse(entered, out var steps) && steps is >= 1 and <= 1000)
+                    if (int.TryParse(entered, out var steps) && steps is >= 0 and <= 10000)
                     {
                         SetConfigInt("maxSteps", steps);
-                        Console.WriteLine($"Max steps saved: {steps}");
+                        Console.WriteLine($"Max steps saved: {(steps == 0 ? "unlimited" : steps.ToString())}");
                     }
                     else if (!string.IsNullOrEmpty(entered))
                     {
@@ -624,7 +624,8 @@ public static partial class Program
         Row("24", "Model", ReadConfigValue("model") ?? "unknown");
         Row("25", "Ollama URL", ReadConfigValue("ollamaUrl") ?? "http://localhost:11434");
         Row("26", "Temperature", ReadConfigValue("temperature") ?? "0.2");
-        Row("27", "Max steps", ReadConfigValue("maxSteps") ?? "40");
+        var maxStepsText = ReadConfigValue("maxSteps") ?? "0";
+        Row("27", "Max steps", maxStepsText == "0" ? "unlimited" : maxStepsText);
         Row("28", "Review rounds", ReadConfigValue("maxReviewRounds") ?? "4");
         var autoApprove = ReadConfigBool("autoApprove", false);
         Row("29", "Auto-approve", ConsoleUi.OnOff(autoApprove), ConsoleUi.OnOffColor(autoApprove));
