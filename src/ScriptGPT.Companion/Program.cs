@@ -14,7 +14,7 @@ public static partial class Program
         "17", "18", "19", "20",
         "21", "22", "23",
         "24", "25", "26", "27", "28", "29",
-        "30", "31", "36",
+        "30", "31", "36", "37",
         "32", "33", "34", "35",
         "0", "x",
     };
@@ -536,6 +536,23 @@ public static partial class Program
                     Pause();
                     break;
                 }
+                case "37":
+                {
+                    var current = double.TryParse(
+                        ReadConfigValue("typingVolume"),
+                        NumberStyles.Float,
+                        CultureInfo.InvariantCulture,
+                        out var value) ? value : 0.7;
+                    Console.Write($"Typing volume 0-100 [{Math.Round(current * 100)}]: ");
+                    var entered = Console.ReadLine()?.Trim();
+                    if (int.TryParse(entered, out var percent) && percent is >= 0 and <= 100)
+                    {
+                        SetConfigNumber("typingVolume", percent / 100.0);
+                        Console.WriteLine($"Typing volume saved: {percent}%");
+                    }
+                    Pause();
+                    break;
+                }
                 default:
                     Console.WriteLine("Unknown choice.");
                     Pause();
@@ -620,6 +637,12 @@ public static partial class Program
         Row("31", "Liquid glass", ConsoleUi.OnOff(liquidGlass), ConsoleUi.OnOffColor(liquidGlass));
         var soundEffects = ReadConfigBool("soundEffects", true);
         Row("36", "Sound effects", ConsoleUi.OnOff(soundEffects), ConsoleUi.OnOffColor(soundEffects));
+        var typingVolume = double.TryParse(
+            ReadConfigValue("typingVolume"),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var volumeValue) ? volumeValue : 0.7;
+        Row("37", "Typing volume", $"{Math.Round(typingVolume * 100)}%");
 
         ConsoleUi.Section("Personalization");
         Row("32", "Your name", ReadConfigValue("userName") ?? "there");

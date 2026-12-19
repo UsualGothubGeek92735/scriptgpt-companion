@@ -139,7 +139,8 @@ The **Voice** section of the menu manages ScriptGPT's voice options in its `conf
 
 Menu item **31 (Appearance → Liquid glass)** turns the glass effect on or off. It is saved as
 `liquidGlass` in ScriptGPT's `config.json`; the desktop app and web UI honor it the next time
-they start.
+they start. The same section has **36 Sound effects**, **37 Typing volume** and the typing
+sound style picker (clicky, clacky, thocky, creamy, poppy).
 
 ## Personalization and system
 

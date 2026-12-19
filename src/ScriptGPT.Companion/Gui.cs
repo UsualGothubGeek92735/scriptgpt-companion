@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 
 namespace ScriptGPT.Companion;
@@ -22,6 +23,7 @@ public static partial class Program
     private static IntPtr _guiStatus;
     private static IntPtr _guiProfileCombo;
     private static IntPtr _guiTypingCombo;
+    private static IntPtr _guiVolumeScale;
     private static bool _guiRefreshing;
 
     private static readonly string[] TypingStyles = { "clicky", "clacky", "thocky", "creamy", "poppy" };
@@ -40,6 +42,14 @@ public static partial class Program
     };
     private static readonly WidgetCallback OnGuiProfileChanged = (_, _) => ApplyGuiProfile();
     private static readonly WidgetCallback OnGuiTypingChanged = (_, _) => ApplyGuiTypingSound();
+    private static readonly WidgetCallback OnGuiVolumeChanged = (_, _) =>
+    {
+        if (_guiRefreshing)
+            return;
+        var value = gtk_range_get_value(_guiVolumeScale);
+        SetConfigNumber("typingVolume", Math.Round(value / 100.0, 2));
+        SetGuiStatus($"Typing volume: {value:0}%");
+    };
     private static readonly WidgetCallback OnGuiPreview = (_, _) => PreviewTypingSound();
     private static readonly WidgetCallback OnGuiSshStatus = (_, _) => ShowGuiInfo("SSH status", RunScriptGpt("ssh-status"));
     private static readonly WidgetCallback OnGuiSshSetup = (_, _) =>
@@ -166,6 +176,19 @@ public static partial class Program
         var preview = Button("Preview", OnGuiPreview);
         gtk_box_pack_start(typingRow, preview, false, false, 0);
         gtk_box_pack_start(content, typingRow, false, false, 0);
+
+        var volume = double.TryParse(
+            ReadConfigValue("typingVolume"),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var volumeValue) ? volumeValue : 0.7;
+        _guiVolumeScale = gtk_scale_new_with_range(0, 0, 100, 5);
+        gtk_range_set_value(_guiVolumeScale, Math.Clamp(volume, 0, 1) * 100);
+        g_signal_connect_data(_guiVolumeScale, "value-changed", FpGui(OnGuiVolumeChanged), IntPtr.Zero, IntPtr.Zero, 0);
+        var volumeRow = gtk_box_new(1, 10);
+        gtk_box_pack_start(volumeRow, GuiLabel("Typing volume", "row-label"), false, false, 0);
+        gtk_box_pack_start(volumeRow, _guiVolumeScale, true, true, 0);
+        gtk_box_pack_start(content, volumeRow, false, false, 0);
 
         AddGuiSection(content, "Tools");
         var tools = gtk_box_new(0, 5);
@@ -587,10 +610,12 @@ combobox, combobox button {
     [DllImport(Gtk)] private static extern void gtk_switch_set_active(IntPtr widget, int active);
     [DllImport(Gtk)] private static extern int gtk_switch_get_active(IntPtr widget);
 
-    [DllImport(Gtk)] private static extern IntPtr gtk_combo_box_text_new();
-    [DllImport(Gtk)] private static extern void gtk_combo_box_text_append_text(IntPtr combo, string text);
+    [DllImport(Gtk)] private static extern IntPtr gtk_combo_box_text_new();    [DllImport(Gtk)] private static extern void gtk_combo_box_text_append_text(IntPtr combo, string text);
     [DllImport(Gtk)] private static extern IntPtr gtk_combo_box_text_get_active_text(IntPtr combo);
     [DllImport(Gtk)] private static extern void gtk_combo_box_set_active(IntPtr combo, int index);
+    [DllImport(Gtk)] private static extern IntPtr gtk_scale_new_with_range(int orientation, double min, double max, double step);
+    [DllImport(Gtk)] private static extern double gtk_range_get_value(IntPtr range);
+    [DllImport(Gtk)] private static extern void gtk_range_set_value(IntPtr range, double value);
 
     [DllImport(Gtk)] private static extern IntPtr gtk_scrolled_window_new(IntPtr hAdjustment, IntPtr vAdjustment);
     [DllImport(Gtk)] private static extern void gtk_scrolled_window_set_policy(IntPtr scrolled, int hPolicy, int vPolicy);
