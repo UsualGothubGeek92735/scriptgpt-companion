@@ -135,6 +135,12 @@ The **Voice** section of the menu manages ScriptGPT's voice options in its `conf
 - **23 Voice** - lists the available text-to-speech voices, saves your choice and plays an
   audio example with it.
 
+## AI settings
+
+Items 24-29 and 38 edit ScriptGPT's model, Ollama URL, temperature, max steps, review rounds,
+auto-approve and thinking level. Thinking level is `quick`, `normal` (default), `high` or `max` -
+it adjusts reasoning guidance and self-review depth.
+
 ## Appearance
 
 Menu item **31 (Appearance → Liquid glass)** turns the glass effect on or off. It is saved as

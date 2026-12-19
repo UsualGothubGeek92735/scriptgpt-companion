@@ -13,7 +13,7 @@ public static partial class Program
         "10", "11", "12", "13", "14", "15", "16",
         "17", "18", "19", "20",
         "21", "22", "23",
-        "24", "25", "26", "27", "28", "29",
+        "24", "25", "26", "27", "28", "29", "38",
         "30", "31", "36", "37",
         "32", "33", "34", "35",
         "0", "x",
@@ -528,6 +528,23 @@ public static partial class Program
                     Pause();
                     break;
                 }
+                case "38":
+                {
+                    var current = ReadConfigValue("thinkingLevel") ?? "normal";
+                    Console.Write($"Thinking level (quick/normal/high/max) [{current}]: ");
+                    var entered = Console.ReadLine()?.Trim().ToLowerInvariant();
+                    if (entered is "quick" or "normal" or "high" or "max")
+                    {
+                        SetConfigValue("thinkingLevel", entered);
+                        Console.WriteLine($"Thinking level saved: {entered}");
+                    }
+                    else if (!string.IsNullOrEmpty(entered))
+                    {
+                        Console.WriteLine("Invalid level; nothing changed.");
+                    }
+                    Pause();
+                    break;
+                }
                 case "36":
                 {
                     var enabled = ReadConfigBool("soundEffects", true);
@@ -629,6 +646,7 @@ public static partial class Program
         Row("28", "Review rounds", ReadConfigValue("maxReviewRounds") ?? "4");
         var autoApprove = ReadConfigBool("autoApprove", false);
         Row("29", "Auto-approve", ConsoleUi.OnOff(autoApprove), ConsoleUi.OnOffColor(autoApprove));
+        Row("38", "Thinking level", ReadConfigValue("thinkingLevel") ?? "normal");
 
         ConsoleUi.Section("Chats");
         Row("30", "Manage chats", $"{ChatManager.List().Count} saved");

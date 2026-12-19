@@ -24,6 +24,7 @@ public static partial class Program
     private static IntPtr _guiProfileCombo;
     private static IntPtr _guiTypingCombo;
     private static IntPtr _guiVolumeScale;
+    private static IntPtr _guiThinkingCombo;
     private static bool _guiRefreshing;
 
     private static readonly string[] TypingStyles = { "clicky", "clacky", "thocky", "creamy", "poppy" };
@@ -41,7 +42,18 @@ public static partial class Program
         SetGuiStatus($"Saved: {GuiToggles[index].Label} = {(value ? "on" : "off")}");
     };
     private static readonly WidgetCallback OnGuiProfileChanged = (_, _) => ApplyGuiProfile();
-    private static readonly WidgetCallback OnGuiTypingChanged = (_, _) => ApplyGuiTypingSound();
+    private static readonly WidgetCallback OnGuiThinkingChanged = (_, _) =>
+    {
+        if (_guiRefreshing)
+            return;
+        var text = gtk_combo_box_text_get_active_text(_guiThinkingCombo);
+        var level = Marshal.PtrToStringUTF8(text) ?? "";
+        g_free(text);
+        if (level.Length == 0)
+            return;
+        SetConfigValue("thinkingLevel", level);
+        SetGuiStatus($"Thinking level: {level}");
+    };    private static readonly WidgetCallback OnGuiTypingChanged = (_, _) => ApplyGuiTypingSound();
     private static readonly WidgetCallback OnGuiVolumeChanged = (_, _) =>
     {
         if (_guiRefreshing)
@@ -164,6 +176,18 @@ public static partial class Program
         gtk_combo_box_set_active(_guiProfileCombo, profileIndex >= 0 ? profileIndex : 0);
         g_signal_connect_data(_guiProfileCombo, "changed", FpGui(OnGuiProfileChanged), IntPtr.Zero, IntPtr.Zero, 0);
         gtk_box_pack_start(content, GuiComboRow("Permission profile", _guiProfileCombo), false, false, 0);
+
+        _guiThinkingCombo = gtk_combo_box_text_new();
+        var levels = new[] { "quick", "normal", "high", "max" };
+        foreach (var level in levels)
+            gtk_combo_box_text_append_text(_guiThinkingCombo, level);
+        var thinking = ReadConfigValue("thinkingLevel") ?? "normal";
+        var thinkingIndex = Array.FindIndex(
+            levels,
+            level => level.Equals(thinking, StringComparison.OrdinalIgnoreCase));
+        gtk_combo_box_set_active(_guiThinkingCombo, thinkingIndex >= 0 ? thinkingIndex : 1);
+        g_signal_connect_data(_guiThinkingCombo, "changed", FpGui(OnGuiThinkingChanged), IntPtr.Zero, IntPtr.Zero, 0);
+        gtk_box_pack_start(content, GuiComboRow("Thinking level", _guiThinkingCombo), false, false, 0);
 
         _guiTypingCombo = gtk_combo_box_text_new();
         foreach (var style in TypingStyles)
