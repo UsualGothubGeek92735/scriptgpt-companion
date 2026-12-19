@@ -154,7 +154,7 @@ public static partial class Program
 
         var scrolled = gtk_scrolled_window_new(IntPtr.Zero, IntPtr.Zero);
         gtk_scrolled_window_set_policy(scrolled, 1, 1);
-        var content = gtk_box_new(0, 5);
+        var content = gtk_box_new(1, 5);
         AddGuiClass(content, "content");
         gtk_container_add(scrolled, content);
         gtk_box_pack_start(root, scrolled, true, true, 0);
@@ -209,19 +209,19 @@ public static partial class Program
         _guiVolumeScale = gtk_scale_new_with_range(0, 0, 100, 5);
         gtk_range_set_value(_guiVolumeScale, Math.Clamp(volume, 0, 1) * 100);
         g_signal_connect_data(_guiVolumeScale, "value-changed", FpGui(OnGuiVolumeChanged), IntPtr.Zero, IntPtr.Zero, 0);
-        var volumeRow = gtk_box_new(1, 10);
+        var volumeRow = gtk_box_new(0, 10);
         gtk_box_pack_start(volumeRow, GuiLabel("Typing volume", "row-label"), false, false, 0);
         gtk_box_pack_start(volumeRow, _guiVolumeScale, true, true, 0);
         gtk_box_pack_start(content, volumeRow, false, false, 0);
 
         AddGuiSection(content, "Tools");
-        var tools = gtk_box_new(0, 5);
+        var tools = gtk_box_new(1, 5);
         gtk_box_pack_start(content, tools, false, false, 0);
         AddGuiButtonRow(tools, Button("SSH status", OnGuiSshStatus), Button("SSH setup", OnGuiSshSetup));
         AddGuiButtonRow(tools, Button("Plugins", OnGuiPlugins), Button("Chats", OnGuiChats));
         AddGuiButtonRow(tools, Button("Update companion", OnGuiUpdate), Button("Launch ScriptGPT", OnGuiLaunch));
 
-        var footer = gtk_box_new(1, 8);
+        var footer = gtk_box_new(0, 8);
         AddGuiClass(footer, "footer");
         gtk_box_pack_end(root, footer, false, false, 0);
         gtk_box_pack_start(footer, Button("Quit", OnGuiQuit), true, true, 0);
@@ -235,7 +235,7 @@ public static partial class Program
 
     private static void AddGuiButtonRow(IntPtr parent, params IntPtr[] buttons)
     {
-        var row = gtk_box_new(1, 5);
+        var row = gtk_box_new(0, 5);
         foreach (var button in buttons)
             gtk_box_pack_start(row, button, true, true, 0);
         gtk_box_pack_start(parent, row, false, false, 0);
@@ -244,7 +244,7 @@ public static partial class Program
     private static IntPtr GuiSwitchRow(int index)
     {
         var toggle = GuiToggles[index];
-        var row = gtk_box_new(1, 10);
+        var row = gtk_box_new(0, 10);
         gtk_box_pack_start(row, GuiLabel(toggle.Label, "row-label"), true, true, 0);
         var widget = gtk_switch_new();
         gtk_switch_set_active(widget, toggle.Get() ? 1 : 0);
@@ -256,7 +256,7 @@ public static partial class Program
 
     private static IntPtr GuiComboRow(string label, IntPtr combo)
     {
-        var row = gtk_box_new(1, 10);
+        var row = gtk_box_new(0, 10);
         gtk_box_pack_start(row, GuiLabel(label, "row-label"), true, true, 0);
         gtk_box_pack_start(row, combo, false, false, 0);
         return row;
