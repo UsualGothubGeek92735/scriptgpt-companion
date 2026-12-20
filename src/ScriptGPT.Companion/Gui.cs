@@ -85,6 +85,7 @@ public static partial class Program
             BuildGuiToggles();
             BuildGuiWindow();
             gtk_widget_show_all(_guiWindow);
+            gtk_window_maximize(_guiWindow);
             if (ReadConfigBool("autoUpdate", true))
             {
                 _ = Task.Run(() =>
@@ -136,7 +137,8 @@ public static partial class Program
         ApplyGuiCss();
         _guiWindow = gtk_window_new(0);
         gtk_window_set_title(_guiWindow, "ScriptGPT Companion");
-        gtk_window_set_default_size(_guiWindow, 880, 780);
+        var screen = gdk_screen_get_default();
+        gtk_window_set_default_size(_guiWindow, gdk_screen_get_width(screen), gdk_screen_get_height(screen));
         gtk_window_set_icon_name(_guiWindow, "scriptgpt-companion");
         gtk_window_set_position(_guiWindow, 1);
         g_signal_connect_data(_guiWindow, "destroy", FpGui(OnGuiDestroy), IntPtr.Zero, IntPtr.Zero, 0);
@@ -614,6 +616,7 @@ combobox, combobox button {
     [DllImport(Gtk)] private static extern void gtk_window_set_default_size(IntPtr window, int width, int height);
     [DllImport(Gtk)] private static extern void gtk_window_set_icon_name(IntPtr window, string name);
     [DllImport(Gtk)] private static extern void gtk_window_set_position(IntPtr window, int position);
+    [DllImport(Gtk)] private static extern void gtk_window_maximize(IntPtr window);
     [DllImport(Gtk)] private static extern void gtk_window_set_modal(IntPtr window, int modal);
     [DllImport(Gtk)] private static extern void gtk_window_set_transient_for(IntPtr window, IntPtr parent);
 
@@ -667,6 +670,8 @@ combobox, combobox button {
     [DllImport(Gtk)] private static extern void gtk_widget_set_size_request(IntPtr widget, int width, int height);
 
     [DllImport(Gdk)] private static extern IntPtr gdk_screen_get_default();
+    [DllImport(Gdk)] private static extern int gdk_screen_get_width(IntPtr screen);
+    [DllImport(Gdk)] private static extern int gdk_screen_get_height(IntPtr screen);
 
     [DllImport(GObject, CharSet = CharSet.Ansi)]
     private static extern ulong g_signal_connect_data(
